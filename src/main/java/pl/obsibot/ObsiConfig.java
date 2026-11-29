@@ -8,39 +8,84 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class ObsiConfig {
-    public int range = 10;            // zasieg kopania 1-10
-    public String homeCmd = "home";   // komenda powrotu (bez /)
-    public int idleSeconds = 2;       // ile sekund bez obsydianu zanim pojdzie /home
-    public int portalSeconds = 10;    // max czas czekania w portalu
-    public boolean loop = true;       // true = home + portal w kolko, false = stop po skopaniu
-    public boolean stopLowHp = true;  // stop przy niskim HP
-    public int hpThreshold = 6;       // prog HP (pol serc)
-    public boolean stopFullInv = true;// stop gdy ekwipunek pelny
-    public boolean showHud = true;    // maly status w rogu ekranu
-    public boolean chat = true;       // komunikaty na czacie
-    public boolean protectPortals = true; // nie kop ramek portali (dziala tylko poza Netherem)
-
     public static ObsiConfig I = new ObsiConfig();
 
-    static Path path() { return FabricLoader.getInstance().getConfigDir().resolve("obsibot.json"); }
+    // --- Kopanie ---
+    public int range = 10;
+    public int mineLimit = 0;
+    public int idleSeconds = 2;
+    public int portalSeconds = 10;
+    public boolean loop = true;
+    public boolean protectPortals = true;
+    public String homeCmd = "home";
+
+    // --- Kilof / jedzenie ---
+    public boolean antiBreak = true;
+    public int minDurability = 20;
+    public boolean stopNoPickaxe = true;
+    public boolean autoEat = true;
+    public int eatBelow = 14;
+
+    // --- Bezpieczenstwo ---
+    public boolean logoutOnPlayer = false;
+    public int logoutRadius = 64;
+    public String friends = "";
+    public boolean stopNearPlayer = false;
+    public int nearRadius = 20;
+    public boolean stopLowHp = true;
+    public int hpThreshold = 6;
+    public boolean stopOnDamage = true;
+    public boolean stopFullInv = true;
+
+    // --- Inteligencja ---
+    public boolean collectDrops = true;
+    public int collectRadius = 8;
+    public boolean avoidHazards = true;
+    public boolean smartLos = true;
+    public int blockedSeconds = 3;
+
+    // --- Ogolne ---
+    public boolean showHud = true;
+    public boolean chat = true;
+    public boolean alertSound = true;
+
+    private static Path path() {
+        return FabricLoader.getInstance().getConfigDir().resolve("obsibot.json");
+    }
+
+    private static int clamp(int v, int lo, int hi) {
+        return Math.max(lo, Math.min(hi, v));
+    }
 
     public static void load() {
         try {
             if (Files.exists(path())) {
                 ObsiConfig c = new Gson().fromJson(Files.readString(path()), ObsiConfig.class);
-                if (c != null) I = c;
+                if (c != null) {
+                    c.range = clamp(c.range, 1, 10);
+                    c.mineLimit = clamp(c.mineLimit, 0, 2000);
+                    c.idleSeconds = clamp(c.idleSeconds, 1, 10);
+                    c.portalSeconds = clamp(c.portalSeconds, 5, 30);
+                    c.minDurability = clamp(c.minDurability, 5, 200);
+                    c.eatBelow = clamp(c.eatBelow, 1, 19);
+                    c.logoutRadius = clamp(c.logoutRadius, 5, 128);
+                    c.nearRadius = clamp(c.nearRadius, 5, 50);
+                    c.hpThreshold = clamp(c.hpThreshold, 1, 19);
+                    c.collectRadius = clamp(c.collectRadius, 3, 16);
+                    c.blockedSeconds = clamp(c.blockedSeconds, 1, 10);
+                    if (c.homeCmd == null || c.homeCmd.isBlank()) c.homeCmd = "home";
+                    if (c.friends == null) c.friends = "";
+                    I = c;
+                }
             }
-        } catch (Exception ignored) {}
-        I.range = Math.max(1, Math.min(10, I.range));
-        I.idleSeconds = Math.max(1, Math.min(10, I.idleSeconds));
-        I.portalSeconds = Math.max(5, Math.min(30, I.portalSeconds));
-        I.hpThreshold = Math.max(1, Math.min(19, I.hpThreshold));
-        if (I.homeCmd == null || I.homeCmd.isBlank()) I.homeCmd = "home";
+        } catch (Exception ignored) {
+        }
     }
 
     public static void save() {
         try {
             Files.writeString(path(), new GsonBuilder().setPrettyPrinting().create().toJson(I));
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
     }
 }

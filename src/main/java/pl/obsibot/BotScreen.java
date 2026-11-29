@@ -385,7 +385,7 @@ public class BotScreen extends Screen {
             // START / STOP
             int bx = left + 6, by = top + H - 26, bw = SB - 12;
             if (mx >= bx && mx < bx + bw && my >= by && my < by + 20) {
-                if (ObsidianBotClient.enabled) ObsidianBotClient.stop(client, null);
+                if (ObsidianBotClient.enabled) ObsidianBotClient.stop(client, "Wyłączono z menu");
                 else ObsidianBotClient.start(client);
                 close();
                 return true;
