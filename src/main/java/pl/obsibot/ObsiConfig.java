@@ -12,6 +12,7 @@ public class ObsiConfig {
 
     // --- Kopanie ---
     public int range = 10;
+    public int runMinutes = 0;
     public int mineLimit = 0;
     public int idleSeconds = 2;
     public int portalSeconds = 10;
@@ -35,6 +36,10 @@ public class ObsiConfig {
     public boolean stopLowHp = true;
     public int hpThreshold = 6;
     public boolean stopOnDamage = true;
+    public int damageThreshold = 4;
+    public boolean logoutOnLowHp = false;
+    public int logoutHp = 4;
+    public boolean logoutOnStop = false;
     public boolean stopFullInv = true;
 
     // --- Inteligencja ---
@@ -43,6 +48,8 @@ public class ObsiConfig {
     public boolean avoidHazards = true;
     public boolean smartLos = true;
     public int blockedSeconds = 3;
+    public boolean smoothAim = true;
+    public int aimSpeed = 30;
 
     // --- Ogolne ---
     public boolean showHud = true;
@@ -73,6 +80,10 @@ public class ObsiConfig {
                     c.hpThreshold = clamp(c.hpThreshold, 1, 19);
                     c.collectRadius = clamp(c.collectRadius, 3, 16);
                     c.blockedSeconds = clamp(c.blockedSeconds, 1, 10);
+                    c.runMinutes = clamp(c.runMinutes, 0, 240);
+                    c.damageThreshold = clamp(c.damageThreshold, 1, 19);
+                    c.logoutHp = clamp(c.logoutHp, 1, 19);
+                    c.aimSpeed = clamp(c.aimSpeed, 5, 90);
                     if (c.homeCmd == null || c.homeCmd.isBlank()) c.homeCmd = "home";
                     if (c.friends == null) c.friends = "";
                     I = c;

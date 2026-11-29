@@ -159,6 +159,7 @@ public class BotScreen extends Screen {
         rows.add(new SliderRow(0, "Czekaj przed /home", "Sekundy bez obsydianu, zanim wróci", 1, 10, 1, " s", null, () -> c.idleSeconds, v -> c.idleSeconds = v));
         rows.add(new SliderRow(0, "Czas w portalu", "Maks. czekanie na teleport portalem", 5, 30, 1, " s", null, () -> c.portalSeconds, v -> c.portalSeconds = v));
         rows.add(new ToggleRow(0, "Pętla /home + portal", "Po skopaniu wraca i zaczyna od nowa", () -> c.loop, v -> c.loop = v));
+        rows.add(new SliderRow(0, "Limit czasu", "Zatrzymaj bota po tylu minutach (∞ = bez limitu)", 0, 240, 5, " min", "∞", () -> c.runMinutes, v -> c.runMinutes = v));
         rows.add(new ToggleRow(0, "Chroń ramki portali", "Nie kopie portali (poza Netherem)", () -> c.protectPortals, v -> c.protectPortals = v));
         rows.add(new TextRow(0, "Komenda powrotu", "Wykonywana po skopaniu (bez /)", "home",
             () -> c.homeCmd, v -> c.homeCmd = v.startsWith("/") ? v.substring(1) : v));
@@ -179,6 +180,10 @@ public class BotScreen extends Screen {
         rows.add(new ToggleRow(2, "Stop przy niskim HP", "Wyłącza bota poniżej progu zdrowia", () -> c.stopLowHp, v -> c.stopLowHp = v));
         rows.add(new SliderRow(2, "Próg HP", "W połówkach serc (2 = 1 serce)", 1, 19, 1, " HP", null, () -> c.hpThreshold, v -> c.hpThreshold = v));
         rows.add(new ToggleRow(2, "Stop przy obrażeniach", "Gdy ktoś Cię atakuje lub tracisz HP", () -> c.stopOnDamage, v -> c.stopOnDamage = v));
+        rows.add(new SliderRow(2, "Min. obrażenia do stopu", "Stop, gdy w krótkim czasie stracisz tyle HP lub więcej", 1, 19, 1, " HP", null, () -> c.damageThreshold, v -> c.damageThreshold = v));
+        rows.add(new ToggleRow(2, "Wyloguj przy niskim HP", "Rozłącza, gdy HP spadnie do progu poniżej", () -> c.logoutOnLowHp, v -> c.logoutOnLowHp = v));
+        rows.add(new SliderRow(2, "Próg HP wylogowania", "W połówkach serc (2 = 1 serce)", 1, 19, 1, " HP", null, () -> c.logoutHp, v -> c.logoutHp = v));
+        rows.add(new ToggleRow(2, "Wyloguj po awaryjnym stopie", "Rozłącza, gdy bot sam się zatrzyma z powodu zagrożenia", () -> c.logoutOnStop, v -> c.logoutOnStop = v));
         rows.add(new ToggleRow(2, "Stop: ekwipunek pełny", "Wyłącza bota, gdy brak miejsca", () -> c.stopFullInv, v -> c.stopFullInv = v));
 
         // --- 3: Inteligencja ---
@@ -187,6 +192,8 @@ public class BotScreen extends Screen {
         rows.add(new ToggleRow(3, "Unikaj lawy i dziur", "Omija lawę, ogień, magmę, przepaści", () -> c.avoidHazards, v -> c.avoidHazards = v));
         rows.add(new ToggleRow(3, "Pomijaj zasłonięte", "Kopie tylko bloki, które widzi", () -> c.smartLos, v -> c.smartLos = v));
         rows.add(new SliderRow(3, "Czekaj na blok", "Po ilu sek. pominąć zasłonięty", 1, 10, 1, " s", null, () -> c.blockedSeconds, v -> c.blockedSeconds = v));
+        rows.add(new ToggleRow(3, "Płynny obrót kamery", "Kamera obraca się łagodnie zamiast skakać", () -> c.smoothAim, v -> c.smoothAim = v));
+        rows.add(new SliderRow(3, "Szybkość obrotu", "Maks. obrót kamery na tick (mniej = płynniej)", 5, 90, 5, " °", null, () -> c.aimSpeed, v -> c.aimSpeed = v));
 
         // --- 4: Ogólne ---
         rows.add(new ToggleRow(4, "Pokaż HUD", "Mały status bota w rogu ekranu", () -> c.showHud, v -> c.showHud = v));

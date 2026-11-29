@@ -55,7 +55,10 @@ public class ObsidianBotClient implements ClientModInitializer {
     static int minedRun = 0, blocked = 0, collectTicks = 0;
     static int eatTimer = 0, eatCooldown = 0, eatSlot = -1;
     static boolean eating = false;
-    static float lastHp = -1f;
+    static float lastHp = -1f, dmgWindow = 0f;
+    static int dmgTicks = 0;
+    static long startMs = 0;
+    static boolean logoutDone = false;
     static BlockPos target = null;
     static final Set<BlockPos> skip = new HashSet<>();
     static RegistryKey<World> lastDim;
@@ -89,6 +92,7 @@ public class ObsidianBotClient implements ClientModInitializer {
     public static void start(MinecraftClient c) {
         enabled = true; state = State.MINING; idle = 0; stuck = 0; target = null; skip.clear();
         minedRun = 0; blocked = 0; collectTicks = 0; eating = false; eatCooldown = 0; lastHp = -1f;
+        dmgWindow = 0f; dmgTicks = 0; startMs = System.currentTimeMillis(); logoutDone = false;
         info(c, "§aWłączono.");
     }
 
@@ -102,7 +106,14 @@ public class ObsidianBotClient implements ClientModInitializer {
             warn(c, reason);
             if (was && ObsiConfig.I.alertSound && c != null && c.player != null)
                 c.player.playSound(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 0.5f);
+            if (was && ObsiConfig.I.logoutOnStop) disconnect(c, reason);
         } else if (was) info(c, "§cWyłączono.");
+    }
+
+    static void disconnect(MinecraftClient c, String why) {
+        if (logoutDone || c == null || c.player == null || c.player.networkHandler == null) return;
+        logoutDone = true;
+        c.player.networkHandler.getConnection().disconnect(Text.literal("ObsiBot: " + why));
     }
 
     public static void toggle(MinecraftClient c) {
@@ -152,11 +163,20 @@ public class ObsidianBotClient implements ClientModInitializer {
 
         // --- bezpieczenstwo ---
         float hp = c.player.getHealth();
-        if (cfg.stopOnDamage && lastHp >= 0f && hp < lastHp - 0.01f) {
-            lastHp = hp;
-            stop(c, "Otrzymano obrażenia (HP " + (int) hp + "). Zatrzymano."); return;
-        }
+        if (lastHp >= 0f && hp < lastHp - 0.01f) { dmgWindow += lastHp - hp; dmgTicks = 0; }
+        else if (++dmgTicks > 60) dmgWindow = 0f;
         lastHp = hp;
+        if (cfg.runMinutes > 0 && System.currentTimeMillis() - startMs > cfg.runMinutes * 60000L) {
+            stop(c, "Upłynął limit czasu (" + cfg.runMinutes + " min)."); return;
+        }
+        if (cfg.logoutOnLowHp && hp <= cfg.logoutHp) {
+            stop(c, "Bardzo niskie HP (" + (int) hp + "). Wylogowano.");
+            disconnect(c, "bardzo niskie HP"); return;
+        }
+        if (cfg.stopOnDamage && dmgWindow >= cfg.damageThreshold) {
+            float lost = dmgWindow; dmgWindow = 0f;
+            stop(c, "Duże obrażenia (-" + (int) lost + " HP). Zatrzymano."); return;
+        }
         if (cfg.stopLowHp && hp <= cfg.hpThreshold) {
             stop(c, "Niskie zdrowie (" + (int) hp + "). Zatrzymano."); return;
         }
@@ -165,7 +185,7 @@ public class ObsidianBotClient implements ClientModInitializer {
             if (o != null) {
                 String n = o.getName().getString();
                 stop(c, "Gracz " + n + " w pobliżu. Wylogowano.");
-                c.player.networkHandler.getConnection().disconnect(Text.literal("ObsiBot: gracz " + n + " w pobliżu"));
+                disconnect(c, "gracz " + n + " w pobliżu");
                 return;
             }
         }
@@ -327,8 +347,17 @@ public class ObsidianBotClient implements ClientModInitializer {
     static void look(ClientPlayerEntity p, Vec3d to) {
         Vec3d e = p.getEyePos();
         double dx = to.x - e.x, dy = to.y - e.y, dz = to.z - e.z;
-        p.setYaw((float) (MathHelper.atan2(dz, dx) * 180 / Math.PI) - 90f);
-        p.setPitch((float) -(MathHelper.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * 180 / Math.PI));
+        double hd = Math.sqrt(dx * dx + dz * dz);
+        // gdy cel jest prawie pionowo nad/pod nami, nie zmieniaj yaw (inaczej kamera wariuje)
+        float ty = hd > 0.25 ? (float) (MathHelper.atan2(dz, dx) * 180 / Math.PI) - 90f : p.getYaw();
+        float tp = MathHelper.clamp((float) -(MathHelper.atan2(dy, hd) * 180 / Math.PI), -89f, 89f);
+        ObsiConfig cfg = ObsiConfig.I;
+        if (!cfg.smoothAim) { p.setYaw(ty); p.setPitch(tp); return; }
+        float max = cfg.aimSpeed;
+        float dyaw = MathHelper.wrapDegrees(ty - p.getYaw());
+        float dpit = tp - p.getPitch();
+        p.setYaw(p.getYaw() + MathHelper.clamp(dyaw, -max, max));
+        p.setPitch(p.getPitch() + MathHelper.clamp(dpit, -max, max));
     }
 
     static boolean bad(MinecraftClient c, BlockPos pos) {
@@ -362,7 +391,7 @@ public class ObsidianBotClient implements ClientModInitializer {
         ClientPlayerEntity p = c.player;
         ItemEntity best = null; double bd = Double.MAX_VALUE;
         for (ItemEntity e : c.world.getEntitiesByClass(ItemEntity.class,
-                p.getBoundingBox().expand(ObsiConfig.I.collectRadius), x -> x.getStack().isOf(Items.OBSIDIAN))) {
+                p.getBoundingBox().expand(ObsiConfig.I.collectRadius), x -> x.getStack().isOf(Items.OBSIDIAN) && Math.abs(x.getY() - p.getY()) <= 3.0)) {
             double d = p.squaredDistanceTo(e);
             if (d < bd) { bd = d; best = e; }
         }
@@ -372,7 +401,7 @@ public class ObsidianBotClient implements ClientModInitializer {
     static void mine(MinecraftClient c) {
         ClientPlayerEntity p = c.player;
         ObsiConfig cfg = ObsiConfig.I;
-        if (c.currentScreen != null) return;
+        if (c.currentScreen != null) { releaseKeys(c); return; }
         if (!equipPickaxe(c)) { stop(c, "Brak sprawnego kilofa na pasku."); return; }
 
         if (target != null && !c.world.getBlockState(target).isOf(Blocks.OBSIDIAN)) {
@@ -406,6 +435,10 @@ public class ObsidianBotClient implements ClientModInitializer {
         look(p, center);
         double dist = p.getEyePos().distanceTo(center);
         if (dist > 4.0) {
+            // cel pionowo poza zasiegiem (nad/pod nami) - nie ma sensu pchac sie w sciane
+            if (Math.hypot(center.x - p.getX(), center.z - p.getZ()) < 1.2) {
+                skip.add(target); target = null; stuck = 0; releaseKeys(c); return;
+            }
             if (cfg.avoidHazards && hazardAhead(c, p, center)) {
                 skip.add(target); target = null; stuck = 0; releaseKeys(c); return;
             }
