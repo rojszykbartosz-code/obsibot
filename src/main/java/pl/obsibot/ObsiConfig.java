@@ -13,6 +13,8 @@ public class ObsiConfig {
     // --- Kopanie ---
     public int range = 10;
     public int runMinutes = 0;
+    public boolean digThrough = true;
+    public boolean digBuried = false;
     public int mineLimit = 0;
     public int idleSeconds = 2;
     public int portalSeconds = 10;
@@ -40,6 +42,8 @@ public class ObsiConfig {
     public boolean logoutOnLowHp = false;
     public int logoutHp = 4;
     public boolean logoutOnStop = false;
+    public boolean stopInLava = true;
+    public boolean escapeHome = false;
     public boolean stopFullInv = true;
 
     // --- Inteligencja ---
@@ -50,11 +54,16 @@ public class ObsiConfig {
     public int blockedSeconds = 3;
     public boolean smoothAim = true;
     public int aimSpeed = 30;
+    public boolean buildUp = true;
+    public int buildHeight = 6;
+    public boolean buildBridge = true;
+    public boolean dropJunk = false;
 
     // --- Ogolne ---
     public boolean showHud = true;
     public boolean chat = true;
     public boolean alertSound = true;
+    public boolean hudStats = true;
 
     private static Path path() {
         return FabricLoader.getInstance().getConfigDir().resolve("obsibot.json");
@@ -84,6 +93,7 @@ public class ObsiConfig {
                     c.damageThreshold = clamp(c.damageThreshold, 1, 19);
                     c.logoutHp = clamp(c.logoutHp, 1, 19);
                     c.aimSpeed = clamp(c.aimSpeed, 5, 90);
+                    c.buildHeight = clamp(c.buildHeight, 1, 15);
                     if (c.homeCmd == null || c.homeCmd.isBlank()) c.homeCmd = "home";
                     if (c.friends == null) c.friends = "";
                     I = c;

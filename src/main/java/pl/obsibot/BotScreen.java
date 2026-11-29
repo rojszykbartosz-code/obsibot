@@ -160,6 +160,8 @@ public class BotScreen extends Screen {
         rows.add(new SliderRow(0, "Czas w portalu", "Maks. czekanie na teleport portalem", 5, 30, 1, " s", null, () -> c.portalSeconds, v -> c.portalSeconds = v));
         rows.add(new ToggleRow(0, "Pętla /home + portal", "Po skopaniu wraca i zaczyna od nowa", () -> c.loop, v -> c.loop = v));
         rows.add(new SliderRow(0, "Limit czasu", "Zatrzymaj bota po tylu minutach (∞ = bez limitu)", 0, 240, 5, " min", "∞", () -> c.runMinutes, v -> c.runMinutes = v));
+        rows.add(new ToggleRow(0, "Kop drogę do obsydianu", "Niszczy bloki, które zasłaniają obsydian lub drogę", () -> c.digThrough, v -> c.digThrough = v));
+        rows.add(new ToggleRow(0, "Kop do ukrytego obsydianu", "Celuje też w obsydian zasypany w skale (kopie tunel)", () -> c.digBuried, v -> c.digBuried = v));
         rows.add(new ToggleRow(0, "Chroń ramki portali", "Nie kopie portali (poza Netherem)", () -> c.protectPortals, v -> c.protectPortals = v));
         rows.add(new TextRow(0, "Komenda powrotu", "Wykonywana po skopaniu (bez /)", "home",
             () -> c.homeCmd, v -> c.homeCmd = v.startsWith("/") ? v.substring(1) : v));
@@ -184,6 +186,8 @@ public class BotScreen extends Screen {
         rows.add(new ToggleRow(2, "Wyloguj przy niskim HP", "Rozłącza, gdy HP spadnie do progu poniżej", () -> c.logoutOnLowHp, v -> c.logoutOnLowHp = v));
         rows.add(new SliderRow(2, "Próg HP wylogowania", "W połówkach serc (2 = 1 serce)", 1, 19, 1, " HP", null, () -> c.logoutHp, v -> c.logoutHp = v));
         rows.add(new ToggleRow(2, "Wyloguj po awaryjnym stopie", "Rozłącza, gdy bot sam się zatrzyma z powodu zagrożenia", () -> c.logoutOnStop, v -> c.logoutOnStop = v));
+        rows.add(new ToggleRow(2, "Stop w lawie", "Zatrzymuje bota, gdy wejdziesz w lawę", () -> c.stopInLava, v -> c.stopInLava = v));
+        rows.add(new ToggleRow(2, "Ucieczka komendą powrotu", "Przy niskim HP, obrażeniach lub graczu wysyła /home", () -> c.escapeHome, v -> c.escapeHome = v));
         rows.add(new ToggleRow(2, "Stop: ekwipunek pełny", "Wyłącza bota, gdy brak miejsca", () -> c.stopFullInv, v -> c.stopFullInv = v));
 
         // --- 3: Inteligencja ---
@@ -194,11 +198,16 @@ public class BotScreen extends Screen {
         rows.add(new SliderRow(3, "Czekaj na blok", "Po ilu sek. pominąć zasłonięty", 1, 10, 1, " s", null, () -> c.blockedSeconds, v -> c.blockedSeconds = v));
         rows.add(new ToggleRow(3, "Płynny obrót kamery", "Kamera obraca się łagodnie zamiast skakać", () -> c.smoothAim, v -> c.smoothAim = v));
         rows.add(new SliderRow(3, "Szybkość obrotu", "Maks. obrót kamery na tick (mniej = płynniej)", 5, 90, 5, " °", null, () -> c.aimSpeed, v -> c.aimSpeed = v));
+        rows.add(new ToggleRow(3, "Buduj filar w górę", "Stawia bloki pod sobą, gdy obsydian jest wyżej (bloki na pasku)", () -> c.buildUp, v -> c.buildUp = v));
+        rows.add(new SliderRow(3, "Maks. wysokość filaru", "Ile bloków w górę może maksymalnie postawić", 1, 15, 1, " bl.", null, () -> c.buildHeight, v -> c.buildHeight = v));
+        rows.add(new ToggleRow(3, "Buduj mosty nad dziurami", "Stawia blok zamiast omijać przepaść (bloki na pasku)", () -> c.buildBridge, v -> c.buildBridge = v));
+        rows.add(new ToggleRow(3, "Wyrzucaj śmieci", "Wyrzuca netherrack, cobble itp. gdy ekwipunek się zapełnia", () -> c.dropJunk, v -> c.dropJunk = v));
 
         // --- 4: Ogólne ---
         rows.add(new ToggleRow(4, "Pokaż HUD", "Mały status bota w rogu ekranu", () -> c.showHud, v -> c.showHud = v));
         rows.add(new ToggleRow(4, "Komunikaty na czacie", "Informacje o stanie bota", () -> c.chat, v -> c.chat = v));
         rows.add(new ToggleRow(4, "Dźwięk alarmu", "Sygnał, gdy bot sam się zatrzyma", () -> c.alertSound, v -> c.alertSound = v));
+        rows.add(new ToggleRow(4, "Statystyki na HUD", "Pokazuje tempo kopania na godzinę i czas pracy", () -> c.hudStats, v -> c.hudStats = v));
         rows.add(new ActionRow(4, "Przywróć domyślne", "Resetuje wszystkie ustawienia", "Reset", () -> {
             ObsiConfig.I = new ObsiConfig();
             ObsiConfig.save();
