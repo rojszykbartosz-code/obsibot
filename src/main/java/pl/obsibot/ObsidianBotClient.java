@@ -46,6 +46,7 @@ public class ObsidianBotClient implements ClientModInitializer {
     static BlockPos target = null;
     static final Set<BlockPos> skip = new HashSet<>();
     static RegistryKey<World> lastDim;
+    static Vec3d homePos;
     static KeyBinding openKey, toggleKey;
 
     @Override
@@ -161,12 +162,14 @@ public class ObsidianBotClient implements ClientModInitializer {
         ClientPlayerEntity p = c.player;
         BlockPos o = p.getBlockPos();
         BlockPos best = null; double bd = Double.MAX_VALUE;
+        boolean protect = ObsiConfig.I.protectPortals && !c.world.getRegistryKey().equals(World.NETHER);
         for (int x = -range; x <= range; x++) for (int y = -range; y <= range; y++) for (int z = -range; z <= range; z++) {
             BlockPos b = o.add(x, y, z);
             if (!c.world.getBlockState(b).isOf(Blocks.OBSIDIAN)) continue;
             double d = p.getPos().distanceTo(Vec3d.ofCenter(b));
             if (d > range || d >= bd || skip.contains(b)) continue;
-            if (!exposed(c, b) || nearPortal(c, b)) continue; // nie rusza ramki portalu
+            if (!exposed(c, b)) continue;
+            if (protect && nearPortal(c, b)) continue; // ramka portalu (poza Netherem)
             best = b; bd = d;
         }
         return best;
@@ -231,6 +234,7 @@ public class ObsidianBotClient implements ClientModInitializer {
     static void goHome(MinecraftClient c) {
         releaseKeys(c);
         lastDim = c.world.getRegistryKey();
+        homePos = c.player.getPos();
         info(c, "Obsydian skopany. Wykonuję /" + ObsiConfig.I.homeCmd);
         c.player.networkHandler.sendChatCommand(ObsiConfig.I.homeCmd);
         state = State.HOME_SENT; timer = 0; target = null; skip.clear(); cycles++;
@@ -250,8 +254,12 @@ public class ObsidianBotClient implements ClientModInitializer {
                 }
             }
             if (timer > 60) { c.player.closeHandledScreen(); state = State.PORTAL_WALK; timer = 0; }
-        } else if (timer > 100) {
-            state = State.PORTAL_WALK; timer = 0; // /home teleportuje bez menu
+        } else {
+            // /home bez menu: serwer odlicza (np. "przeteleportowany za 5s"), stoimy w miejscu
+            boolean dimChanged = lastDim != null && !c.world.getRegistryKey().equals(lastDim);
+            boolean moved = homePos != null && c.player.getPos().distanceTo(homePos) > 6;
+            if ((dimChanged || moved) && timer > 10) { state = State.PORTAL_WALK; timer = 0; }
+            else if (timer > 400) { state = State.PORTAL_WALK; timer = 0; } // 20 s i nic sie nie stalo
         }
     }
 

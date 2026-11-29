@@ -18,6 +18,7 @@ public class ObsiConfig {
     public boolean stopFullInv = true;// stop gdy ekwipunek pelny
     public boolean showHud = true;    // maly status w rogu ekranu
     public boolean chat = true;       // komunikaty na czacie
+    public boolean protectPortals = true; // nie kop ramek portali (dziala tylko poza Netherem)
 
     public static ObsiConfig I = new ObsiConfig();
 

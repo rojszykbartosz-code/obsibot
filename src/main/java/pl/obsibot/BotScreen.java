@@ -14,7 +14,7 @@ import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 
 public class BotScreen extends Screen {
-    private static final int PW = 330, PH = 214, COL = 150, STEP = 24;
+    private static final int PW = 330, PH = 238, COL = 150, STEP = 24;
     private int left, top;
 
     public BotScreen() { super(Text.literal("Obsidian Bot")); }
@@ -83,16 +83,19 @@ public class BotScreen extends Screen {
         addDrawableChild(toggle(rx, y + STEP * 4, "Komunikaty na czacie", "Informacje o stanie bota na czacie",
             () -> cfg.chat, v -> cfg.chat = v));
 
+        addDrawableChild(toggle(lx, y + STEP * 5, "Chroń ramki portali", "ON: nie kopie obsydianu przy portalu (tylko poza Netherem).\nW Netherze zawsze kopie wszystko.",
+            () -> cfg.protectPortals, v -> cfg.protectPortals = v));
+
         // dol
         int fw = PW - 20;
         addDrawableChild(ButtonWidget.builder(startText(), b -> {
             if (ObsidianBotClient.enabled) ObsidianBotClient.stop(client, null);
             else ObsidianBotClient.start(client);
             close();
-        }).dimensions(lx, y + STEP * 5 + 2, fw, 22).build());
+        }).dimensions(lx, y + STEP * 6 + 2, fw, 22).build());
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Zamknij"), b -> close())
-            .dimensions(lx, y + STEP * 6 + 6, fw, 20).build());
+            .dimensions(lx, y + STEP * 7 + 6, fw, 20).build());
     }
 
     // ---------- rysowanie ----------
