@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "obsibot",
+  "version": "${version}",
+  "name": "Obsidian Bot",
+  "description": "Auto-kopanie obsydianu w zasiegu, /home, klik w menu, portal, w kolko.",
+  "environment": "client",
+  "entrypoints": { "client": ["pl.obsibot.ObsidianBotClient"] },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "fabric-api": "*"
+  }
+}
